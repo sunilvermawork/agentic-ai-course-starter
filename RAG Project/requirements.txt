@@ -1,0 +1,38 @@
+# Week 3 — Ask Habilelabs — 100% OSS stack. No paid APIs.
+# Python 3.11+
+
+# --- LLM + framework ---
+llama-index>=0.11.0,<0.13
+llama-index-llms-ollama>=0.3.0,<0.5
+llama-index-embeddings-huggingface>=0.3.0,<0.5
+llama-index-vector-stores-chroma>=0.2.0,<0.4
+
+# --- Embeddings + reranker ---
+sentence-transformers>=3.0.0,<4.0
+transformers>=4.44.0,<5.0
+torch>=2.2.0
+
+# --- Vector DB ---
+chromadb>=0.5.0,<0.6
+
+# --- Document parsing ---
+unstructured[local-inference]>=0.15.0,<1.0
+docling>=1.0.0; python_version >= "3.10"
+python-docx>=1.1.0
+pypdf>=4.0.0
+beautifulsoup4>=4.12.0
+
+# --- Serving / UI ---
+fastapi>=0.110.0,<1.0
+uvicorn[standard]>=0.29.0
+streamlit>=1.36.0
+
+# --- Evals ---
+ragas>=0.2.0,<0.3
+datasets>=2.20.0
+
+# --- Dev ---
+pytest>=8.0.0
+ruff>=0.5.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0

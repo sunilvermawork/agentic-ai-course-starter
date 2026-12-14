@@ -1,0 +1,15 @@
+# Optional: run Chroma as a server instead of local file mode.
+# Local file mode (default) is simpler and fine for Week 3.
+# Use this compose file only if you want to share Chroma across processes.
+
+services:
+  chroma:
+    image: chromadb/chroma:0.5.5
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./chroma-data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: unless-stopped

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Chroma / vector store
+**/chroma_db/
+**/*.chroma
+**/chroma-data/
+
+# Local models / HF cache
+.cache/
+models/
+
+# Eval outputs (committed deliberately — see RAG Project/evals/reports/)
+# but ignore scratch runs
+**/evals/reports/scratch/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+
+# Corpus — learners symlink or copy Habilelabs internal docs locally
+# Only sample/ (synthetic) is committed
+RAG Project/corpus/*
+!RAG Project/corpus/README.md
+!RAG Project/corpus/sample/

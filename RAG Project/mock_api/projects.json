@@ -1,0 +1,56 @@
+{
+  "_description": "Mock projects DB. Backs the get_project tool. Add your own entries matching the Habilelabs case studies in corpus/.",
+  "projects": [
+    {
+      "id": "nbfc-alpha",
+      "name": "NBFC Alpha",
+      "client": "Alpha Finance Corp (sample)",
+      "domain": "NBFC / consumer lending",
+      "duration_weeks": 14,
+      "team_size": 6,
+      "status": "completed",
+      "outcomes": [
+        "Loan underwriting turnaround cut from 48h to 6h",
+        "Agent-assisted first-pass approval for 62% of standard applications",
+        "Deployed on customer VPC with air-gapped Ollama + Chroma"
+      ],
+      "tech": ["LangGraph", "Llama 3.1 8B", "Chroma", "BGE", "Langfuse"],
+      "start_date": "2026-03-04",
+      "end_date": "2026-06-10"
+    },
+    {
+      "id": "hfc-orchestrator",
+      "name": "HFC Agentic Orchestration Platform",
+      "client": "Habilelabs internal + anchor customer",
+      "domain": "Housing finance",
+      "duration_weeks": 20,
+      "team_size": 9,
+      "status": "in_progress",
+      "outcomes": [
+        "Unified orchestration across 4 downstream agents",
+        "Policy engine via OPA, identity via SPIFFE",
+        "Eval suite of 120 golden cases in CI"
+      ],
+      "tech": ["LangGraph", "OPA", "SPIFFE", "Langfuse", "Qdrant OSS"],
+      "start_date": "2026-05-20",
+      "end_date": null
+    },
+    {
+      "id": "account-profiling-trex",
+      "name": "Account Profiling Agent",
+      "client": "Habilelabs GTM (internal)",
+      "domain": "Sales enablement",
+      "duration_weeks": 5,
+      "team_size": 3,
+      "status": "completed",
+      "outcomes": [
+        "Automated account briefs from Apollo + public web",
+        "SOP compressed from 4h manual research to 20min review-only",
+        "Handed over to TRex sales team as production tool"
+      ],
+      "tech": ["Claude Sonnet 4", "LlamaIndex", "Apollo MCP", "Chroma"],
+      "start_date": "2026-09-01",
+      "end_date": "2026-10-10"
+    }
+  ]
+}

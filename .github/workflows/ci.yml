@@ -1,0 +1,45 @@
+name: RAG Project CI
+
+on:
+  push:
+    paths:
+      - 'RAG Project/**'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'RAG Project/**'
+      - '.github/workflows/**'
+
+defaults:
+  run:
+    working-directory: 'RAG Project'
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'RAG Project/requirements.txt'
+
+      - name: Install dependencies (CI-light)
+        run: |
+          python -m pip install --upgrade pip
+          # Install only what the schema/structure tests need. Heavy ML deps are
+          # skipped in CI — the learner runs the full stack locally.
+          pip install pytest ruff python-dotenv fastapi pydantic
+          pip install chromadb pypdf python-docx beautifulsoup4
+
+      - name: Ruff lint
+        run: python -m ruff check app/ scripts/ evals/ ui/ tests/
+
+      - name: Ruff format check
+        run: python -m ruff format --check app/ scripts/ evals/ ui/ tests/
+
+      - name: Validate golden_set.jsonl + mock_api schema + imports
+        run: python -m pytest tests/test_structure.py -q
