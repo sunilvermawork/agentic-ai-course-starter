@@ -23,7 +23,8 @@ make ingest
 make demo
 
 # 2–4 in one go, after cloning (inside an activated venv):
-make quickstart                    # setup + .env + ingest + demo
+make quickstart                    # setup + .env + check-llm + ingest + demo
+make check-llm                     # just check: Ollama up, LLM_MODEL pulled, answers a test prompt
 
 # 5. Interactive UI
 make ui                            # Streamlit at http://localhost:8501
@@ -68,12 +69,12 @@ RAG Project/
 │   ├── README.md
 │   └── sample/              # synthetic samples committed for CI
 ├── evals/
-│   ├── golden_set.jsonl     # 🛠 5 starter pairs — extend to 20 (Day 5)
+│   ├── golden_set.jsonl     # ✅ 20 cases: 13 RAG, 3 tool, 2 follow-up, 2 refusal
 │   ├── run_evals.py         # ✅ done — Ragas + heuristic scoring
 │   └── reports/             # your eval runs land here
 ├── mock_api/projects.json   # ✅ done — the get_project tool's backing data
 ├── tests/                   # pytest smoke tests
-├── REFLECTION.md            # 🛠 fill in on Day 5
+├── REFLECTION.md            # ✅ Day 5 — what worked, what didn't, eval numbers
 └── .github/workflows/ci.yml # lint + tests + eval-set schema check
 ```
 
@@ -124,13 +125,29 @@ Legend: ✅ done · 🛠 TODO for you.
   - *Backup:* if the question names a known project and no call was accepted, the agent calls the tool itself (`via: name_match`). A project found by the tool is answered even when the corpus has nothing on it.
   - *Router skipped* when there is no history and no project named — nothing for it to do, and it saves ~20–30 s.
 - *Memory:* `ConversationMemory` keeps the last 3 user+assistant turns (`HISTORY_TURNS`), long answers clipped to 600 chars. The history goes to the router — which rewrites follow-ups into a standalone search query ("How long did it take?" → a query naming NBFC Alpha) or calls the tool for the project in question — and to the answer prompt as `HISTORY`. `POST /reset` and the UI's *Reset* button clear it.
-- *Cost:* the router adds one short LLM call (~20–40 s on CPU) before each answer.
+- *Cost:* the router adds one short LLM call (~15–30 s on CPU) before an answer. It is skipped when there is no history and no project named.
 
 ### Day 5 — Evals
 - **Extend `evals/golden_set.jsonl` to 20 pairs** across the corpus (mix easy / medium / out-of-scope). Keep the schema — see [`evals/README.md`](./evals/README.md).
 - `make eval` runs each question through your bot, scores with Ragas (faithfulness, answer relevance, context precision) + heuristic (citation present, refusal correct).
 - Compute pass rate. Fix the top 3 failure modes. Rerun.
 - **Fill in [`REFLECTION.md`](./REFLECTION.md)** (1 page, honest).
+
+**Day 5 results** (`llama3.1:8b`, CPU-only laptop; full reports in [`evals/reports/`](./evals/reports/)):
+
+| Run | Pass rate | Change | Report |
+|---|---|---|---|
+| 1 | **80%** (16/20) | baseline | [`run1_baseline.md`](./evals/reports/run1_baseline.md) |
+| 2 | **85%** (17/20) | + next-chunk expansion | [`latest.md`](./evals/reports/latest.md) |
+
+- Tool calls, follow-ups and refusals: 7/7 in both runs. The expected source was retrieved for 20/20 questions.
+- Failing: q004 (right answer, wrong page label), q010 (eval-type list cut across chunks), q012 (the 7 building blocks need all 7 pages). See [`REFLECTION.md`](./REFLECTION.md).
+- Changes made during Day 5:
+  - *Rerank score floor* (`RERANK_MIN_SCORE=0.02`, keep ≥ 2): drops chunks the cross-encoder scores near 0. This gives shorter prompts, and mean time went from ~3 min to ~90 s per question.
+  - *Next-chunk expansion* (`EXPAND_NEXT=1`): the chunk following the top chunk is also sent, so a list that runs across a chunk boundary arrives whole. Fixed q009.
+  - *Answer length cap* (`LLM_MAX_TOKENS=400`, router 80).
+- `make eval` takes ~30 min on CPU. The report is rewritten after every question; `python evals/run_evals.py --only q004,q012` re-runs a few into `reports/partial.*`.
+- **Corpus note:** the TRex PDF is internal and gitignored (see `corpus/README.md`). Put it in `corpus/` and set `CORPUS_EXCLUDE=sample/trex_stack_overview.md` in `.env` to reproduce these numbers; without it the 11 TRex questions can't pass.
 
 ## Success criteria (grading, 70 to pass)
 

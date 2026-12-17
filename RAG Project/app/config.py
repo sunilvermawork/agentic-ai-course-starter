@@ -68,6 +68,9 @@ class Config:
     # Day 4: off-topic chunks scored ~0.000-0.01, relevant ones 0.1-0.99.
     rerank_min_score: float = _env_float("RERANK_MIN_SCORE", 0.02)
     rerank_min_keep: int = _env_int("RERANK_MIN_KEEP", 2)
+    # Add the next chunk (in document order) after each of the top-N chunks, so a list
+    # that runs past a chunk boundary reaches the model whole. 0 = off.
+    expand_next: int = _env_int("EXPAND_NEXT", 1)
 
     # Vector store
     chroma_path: str = _env("CHROMA_PATH", str(HERE / "chroma_db"))

@@ -93,6 +93,22 @@ class VectorStore:
             hits.append(Hit(chunk_id=cid, text=text, metadata=md, score=similarity))
         return hits
 
+    def next_chunk(self, hit: Hit) -> Hit | None:
+        """The chunk that follows `hit` in its document: same page, chunk_index + 1, else the
+        first chunk of the next page. None at the end of the document."""
+        md = hit.metadata
+        src, page, idx = md.get("source"), md.get("page"), md.get("chunk_index")
+        if src is None or not isinstance(page, int) or not isinstance(idx, int):
+            return None
+        for p, i in ((page, idx + 1), (page + 1, 0)):
+            res = self._collection.get(
+                where={"$and": [{"source": src}, {"page": p}, {"chunk_index": i}]},
+                include=["documents", "metadatas"],
+            )
+            if res["ids"]:
+                return Hit(res["ids"][0], res["documents"][0], res["metadatas"][0], score=0.0)
+        return None
+
     def count(self) -> int:
         return self._collection.count()
 

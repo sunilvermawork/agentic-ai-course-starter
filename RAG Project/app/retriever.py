@@ -19,6 +19,31 @@ def _default_store() -> VectorStore:
     return VectorStore()
 
 
+def expand_next(hits: list[Hit], store: VectorStore, n: int | None = None) -> list[Hit]:
+    """For the best `n` hits, add the chunk that follows each one (right after it), unless
+    it's already there.
+
+    Why: lists in the TRex PDF run across chunk boundaries — the five observability pillars
+    start in one chunk and continue in the next (Day 5 eval q009). The reranker ranks the
+    first half top-1 but the continuation ~#13, so the model saw half the list and
+    "completed" it with other items. Costs one extra chunk (~500 tokens) per question.
+    """
+    n = CONFIG.expand_next if n is None else n
+    next_of = getattr(store, "next_chunk", None)
+    if n <= 0 or not hits or next_of is None:
+        return hits
+    have = {h.chunk_id for h in hits}
+    out: list[Hit] = []
+    for i, h in enumerate(hits):
+        out.append(h)
+        if i < n:
+            nxt = next_of(h)
+            if nxt is not None and nxt.chunk_id not in have:
+                out.append(nxt)
+                have.add(nxt.chunk_id)
+    return out
+
+
 def query_topk(question: str, k: int | None = None, store: VectorStore | None = None) -> list[Hit]:
     """Return the top-k chunks for `question`, best first.
 

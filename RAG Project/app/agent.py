@@ -32,7 +32,7 @@ from app.config import CONFIG
 from app.memory import ConversationMemory
 from app.prompt import REFUSAL, TOOL_CITATION, build_prompt, passages, router_system_prompt
 from app.reranker import rerank
-from app.retriever import query_topk
+from app.retriever import expand_next, query_topk
 from app.tools import (
     GET_PROJECT_SCHEMA,
     call_tool,
@@ -184,6 +184,7 @@ class AskHabilelabsAgent:
             hits = []  # the tool has the answer; weak chunks would only add noise
         elif CONFIG.use_reranker:
             hits = rerank(search_query, candidates, CONFIG.answer_topk)
+            hits = expand_next(hits, self.store)
         else:
             hits = candidates[: CONFIG.answer_topk]
 

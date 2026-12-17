@@ -1,4 +1,4 @@
-.PHONY: help quickstart setup ollama-pull ingest query serve ui demo eval test lint fmt clean
+.PHONY: help quickstart setup ollama-pull check-llm ingest query serve ui demo eval test lint fmt clean
 
 PYTHON ?= python3
 OLLAMA_MODEL ?= llama3.1:8b
@@ -6,7 +6,8 @@ OLLAMA_MODEL ?= llama3.1:8b
 help:
 	@echo "Week 3 — Ask Habilelabs — Makefile targets"
 	@echo ""
-	@echo "  make quickstart    ONE COMMAND: setup + .env + ingest + demo"
+	@echo "  make quickstart    ONE COMMAND: setup + .env + check-llm + ingest + demo"
+	@echo "  make check-llm     Check Ollama is up, LLM_MODEL is pulled and answers"
 	@echo "  make setup         Install Python deps + pull Ollama model"
 	@echo "  make ollama-pull   Pull the LLM model via Ollama"
 	@echo "  make ingest        Load corpus/ -> chunk -> embed -> Chroma"
@@ -20,8 +21,12 @@ help:
 	@echo "  make fmt           Run ruff format"
 	@echo "  make clean         Remove chroma_db/ and __pycache__/"
 
-# Clone -> `make quickstart`: installs deps, pulls the model, creates .env, ingests, runs the demo.
-quickstart: setup .env ingest demo
+# Clone -> `make quickstart`: installs deps, pulls the model, creates .env, checks the LLM
+# answers, ingests, runs the demo. Stops at the first step that fails.
+quickstart: setup .env check-llm ingest demo
+
+check-llm: .env
+	$(PYTHON) scripts/check_llm.py
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt

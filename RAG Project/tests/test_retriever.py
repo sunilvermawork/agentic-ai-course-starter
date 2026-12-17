@@ -58,3 +58,25 @@ def test_blank_question_returns_nothing(store):
 def test_upsert_is_idempotent(store):
     store.upsert([Chunk("c1", "NBFC Alpha lending case study.", {"source": "nbfc.md", "page": 1})])
     assert store.count() == 3
+
+
+# --- Day 5: neighbour expansion ------------------------------------------------------------
+
+
+def test_expand_next_adds_following_chunk_once():
+    from app.retriever import expand_next
+    from app.vector_store import Hit
+
+    def h(cid, page, idx):
+        return Hit(cid, cid, {"source": "f.pdf", "page": page, "chunk_index": idx}, 0.5)
+
+    a, b, c = h("a", 5, 0), h("b", 5, 1), h("c", 6, 0)
+
+    class Store:
+        def next_chunk(self, hit):
+            return {"a": b, "b": c}.get(hit.chunk_id)
+
+    assert [x.chunk_id for x in expand_next([a], Store(), 1)] == ["a", "b"]
+    assert [x.chunk_id for x in expand_next([a, b], Store(), 1)] == ["a", "b"]  # no dupes
+    assert [x.chunk_id for x in expand_next([a], Store(), 0)] == ["a"]
+    assert [x.chunk_id for x in expand_next([a], object(), 1)] == ["a"]  # store w/o support
