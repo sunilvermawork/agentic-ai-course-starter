@@ -37,7 +37,11 @@ class VectorStore:
     def __init__(self, path: str | None = None, collection_name: str | None = None):
         self._path = path or CONFIG.chroma_path
         self._collection_name = collection_name or CONFIG.chroma_collection
-        self._client = chromadb.PersistentClient(path=self._path)
+        self._client = chromadb.PersistentClient(
+            path=self._path,
+            # Chroma 0.5 sends anonymous usage telemetry by default — keep this fully local.
+            settings=chromadb.config.Settings(anonymized_telemetry=False),
+        )
         self._collection = self._client.get_or_create_collection(
             name=self._collection_name,
             metadata={"hnsw:space": "cosine"},
@@ -70,11 +74,12 @@ class VectorStore:
 
     def query(self, question: str, k: int = 5) -> list[Hit]:
         """Return top-k Hits ordered by descending similarity."""
-        if self.count() == 0:
+        total = self.count()
+        if total == 0 or k <= 0:
             return []
         res = self._collection.query(
             query_embeddings=[embed_query(question)],
-            n_results=k,
+            n_results=min(k, total),  # asking for more than exists makes Chroma warn
             include=["documents", "metadatas", "distances"],
         )
         hits: list[Hit] = []

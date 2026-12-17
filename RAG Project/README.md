@@ -19,8 +19,11 @@ pip install -r requirements.txt
 # 3. Drop your corpus into ./corpus/ (sample files already there)
 make ingest
 
-# 4. Run the demo (3 scripted questions)
+# 4. Run the demo (4 scripted questions: RAG, tool call, follow-up, refusal)
 make demo
+
+# 2–4 in one go, after cloning (inside an activated venv):
+make quickstart                    # setup + .env + ingest + demo
 
 # 5. Interactive UI
 make ui                            # Streamlit at http://localhost:8501
@@ -46,20 +49,21 @@ RAG Project/
 ├── app/
 │   ├── config.py            # ✅ done — one source of truth
 │   ├── loader.py            # ✅ done — Unstructured/Docling loader
-│   ├── chunker.py           # 🛠 TODO (Day 1)
+│   ├── chunker.py           # ✅ done (Day 1) — SentenceSplitter 500/50
 │   ├── embedder.py          # ✅ done — BGE via sentence-transformers
 │   ├── vector_store.py      # ✅ done — Chroma wrapper
-│   ├── retriever.py         # 🛠 TODO (Day 2)
-│   ├── reranker.py          # 🛠 TODO (Day 4)
-│   ├── prompt.py            # 🛠 TODO (Day 3)
-│   ├── tools.py             # 🛠 TODO (Day 4) — schema done, wiring to do
-│   ├── memory.py            # 🛠 TODO (Day 4) — last-3-turns buffer
-│   ├── agent.py             # 🛠 TODO (Day 3-4) — glue
+│   ├── retriever.py         # ✅ done (Day 2) — query_topk(), k=5 by default
+│   ├── reranker.py          # ✅ Day 4 — bge-reranker-base, top-20 → top-5
+│   ├── prompt.py            # ✅ done (Day 3) — system rules, [source:page] context, refusal sentence
+│   ├── tools.py             # ✅ Day 4 — get_project + Ollama native tool calling
+│   ├── memory.py            # ✅ Day 4 — last-3-turns buffer
+│   ├── agent.py             # ✅ Days 3–4 — router/tool, rerank, gate, citations, memory
 │   └── main.py              # ✅ done — FastAPI /ask endpoint
 ├── ui/streamlit_app.py      # ✅ done — single-page chat
 ├── scripts/
-│   ├── ingest.py            # ✅ done — CLI: load → chunk → embed → store
-│   └── demo.py              # ✅ done — 3 scripted questions
+│   ├── ingest.py            # ✅ done — CLI: load → chunk → embed → store (--inspect, --reset)
+│   ├── query.py             # ✅ Day 2 — test queries; score, overlap, closest line (--rerank)
+│   └── demo.py              # ✅ 4 scripted questions (RAG, tool, follow-up, refusal)
 ├── corpus/                  # drop PDFs / DOCX / MD / HTML here (gitignored)
 │   ├── README.md
 │   └── sample/              # synthetic samples committed for CI
@@ -88,11 +92,22 @@ Legend: ✅ done · 🛠 TODO for you.
 - Run `make ingest` and watch the chunks land in Chroma.
 - **Implement `app/retriever.py`:** `query_topk(query, k=5)` returning top-k chunks with metadata.
 - Try 5 hand-written queries; read the returned chunks and confirm they're obviously relevant.
+  `make query` runs 5 test queries (+1 out-of-scope) and prints, per hit, the score, word overlap and the closest line, so you can see *why* it matched. `make query Q="your question"` for your own.
 
 ### Day 3 — The answer prompt (basic RAG)
 - **Implement `app/prompt.py`:** assemble `{question, context_chunks, history}` into the final prompt. The rule in the system prompt: *"Answer only from the provided context. Cite sources by [source:page]. If the answer is not in the context, say so."*
 - **Wire `app/agent.py` `answer(question)`:** retrieve → prompt → Ollama → return `{answer, citations}`.
 - `make demo` should return 3 cited answers.
+
+**How Day 3 is implemented here:**
+- *Relevance gate:* if the best chunk's cosine similarity is below `MIN_RELEVANCE` (0.55) the bot refuses without calling the LLM. Day 2 queries: real questions scored 0.70–0.82, off-topic ~0.40.
+- *Short source labels:* passages go into the prompt as `[S1]`…`[S5]`; the model cites those and code maps them back to `[source:page]`. (Copying the long tag, `llama3.1:8b` often wrote the wrong page.)
+- *Citation check:* every tag must match a chunk the model was actually shown. Near-misses (`[file.pdf, page 3]`, missing folder) are repaired; invented sources are removed.
+- *Partial answers:* if the context covers only part of the question, the model answers that part and says what is missing — it must not fill gaps.
+- *Safety net:* no valid citation left → each answer line is matched (BGE similarity ≥ 0.6) to the chunk that supports it and tagged; if no chunk supports any line, the bot refuses rather than answer uncited.
+- *Refusal:* the model must answer with the exact sentence `I don't have that in the current corpus.`; the agent detects it and sets `refused=True`.
+- *LLM call:* the official `ollama` client directly (llama-index-llms-ollama 0.3.x crashes on ollama ≥ 0.4 responses), with `LLM_NUM_CTX=8192` so the context is never silently truncated.
+- *Speed:* CPU-only `llama3.1:8b` takes ~2–4 min per answer (mostly reading ~2.5k prompt tokens). Use `LLM_MODEL=qwen2.5:3b` in `.env` for faster iteration.
 
 ### Day 4 — Tool call + reranker + memory
 - **Implement `app/reranker.py`:** BGE cross-encoder. Retrieve top-20 from Chroma, rerank to top-5. Compare answer quality to Day 3.
@@ -101,6 +116,15 @@ Legend: ✅ done · 🛠 TODO for you.
 - Test the two paths:
   - *"What did we do for NBFC Alpha?"* → retrieves AND calls `get_project("nbfc-alpha")`.
   - Follow-up *"How long did it take?"* → uses memory, no re-retrieval needed.
+
+**How Day 4 is implemented here** (`make demo` runs both paths plus a RAG question and a refusal):
+- *Reranker:* dense top-20 (`RETRIEVER_TOPK`) → `BAAI/bge-reranker-base` cross-encoder → top-5 (`ANSWER_TOPK`). The relevance gate still uses the dense cosine score (the reranker's 0–1 scores are not calibrated the same way). If the reranker can't load, the dense order is used. `make query` with `--rerank` (`python scripts/query.py --rerank`) prints each hit's new rank next to its dense rank.
+- *Tool call — Ollama native tool calling:* a short **router** call sends the question, the last 3 turns and `tools=[GET_PROJECT_SCHEMA]` (plus the list of known project ids). If `message.tool_calls` asks for `get_project`, the agent runs it and shows the record to the answer model as passage `[S1]` (source "get_project tool"); citing it produces `[tool:get_project]`.
+  - *Checks on the model's calls:* `llama3.1:8b` over-calls tools (first demo run: `get_project("account-profiling-trex")` for a TRex question, and a call with no arguments for a stock-price question). A call is accepted only if the conversation mentions that project (its id or a distinctive word of its name); rejected calls are still logged in `tool_calls`.
+  - *Backup:* if the question names a known project and no call was accepted, the agent calls the tool itself (`via: name_match`). A project found by the tool is answered even when the corpus has nothing on it.
+  - *Router skipped* when there is no history and no project named — nothing for it to do, and it saves ~20–30 s.
+- *Memory:* `ConversationMemory` keeps the last 3 user+assistant turns (`HISTORY_TURNS`), long answers clipped to 600 chars. The history goes to the router — which rewrites follow-ups into a standalone search query ("How long did it take?" → a query naming NBFC Alpha) or calls the tool for the project in question — and to the answer prompt as `HISTORY`. `POST /reset` and the UI's *Reset* button clear it.
+- *Cost:* the router adds one short LLM call (~20–40 s on CPU) before each answer.
 
 ### Day 5 — Evals
 - **Extend `evals/golden_set.jsonl` to 20 pairs** across the corpus (mix easy / medium / out-of-scope). Keep the schema — see [`evals/README.md`](./evals/README.md).
@@ -137,6 +161,7 @@ Legend: ✅ done · 🛠 TODO for you.
 ## Troubleshooting
 
 - **Ollama not found / connection refused:** start it with `ollama serve` in another terminal, confirm `ollama list` shows `llama3.1:8b`.
+- **`model 'llama3.1:8b' not found` but you pulled it:** two Ollama installs with different model folders. The Linux systemd service (`sudo systemctl start ollama`) keeps models in `/usr/share/ollama/.ollama/models`; a manual `ollama serve` as your user reads `~/.ollama/models`. Run only one, and check with `ollama list`.
 - **8 GB RAM laptop:** swap to `llama3.2:3b` or `qwen2.5:3b` in `.env`.
 - **Chroma collection stale:** `rm -rf chroma_db/` then `make ingest`.
 - **BGE download slow:** the first run downloads ~130 MB; subsequent runs are cached in `~/.cache/huggingface/`.

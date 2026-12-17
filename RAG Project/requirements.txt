@@ -1,9 +1,14 @@
 # Week 3 — Ask Habilelabs — 100% OSS stack. No paid APIs.
 # Python 3.11+
 
+# CPU-only PyTorch wheels (no multi-GB CUDA download). torch + torchvision must come from
+# the same index, otherwise torchvision fails with "operator torchvision::nms does not exist".
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # --- LLM + framework ---
 llama-index>=0.11.0,<0.13
 llama-index-llms-ollama>=0.3.0,<0.5
+ollama>=0.4,<1.0              # called directly in app/agent.py (chat + tool calls)
 llama-index-embeddings-huggingface>=0.3.0,<0.5
 llama-index-vector-stores-chroma>=0.2.0,<0.4
 
@@ -14,6 +19,9 @@ torch>=2.2.0
 
 # --- Vector DB ---
 chromadb>=0.5.0,<0.6
+# chromadb 0.5 calls the posthog<6 API; posthog 6+ makes every client start log a TypeError.
+# (Telemetry itself is switched off in app/vector_store.py.)
+posthog>=3,<6
 
 # --- Document parsing ---
 unstructured[local-inference]>=0.15.0,<1.0
@@ -30,6 +38,8 @@ streamlit>=1.36.0
 # --- Evals ---
 ragas>=0.2.0,<0.3
 datasets>=2.20.0
+# pyarrow >= 22 needs NumPy 2, but this stack resolves to NumPy 1.26 -> import error.
+pyarrow>=21,<22
 
 # --- Dev ---
 pytest>=8.0.0

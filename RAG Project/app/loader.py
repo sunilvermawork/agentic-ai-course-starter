@@ -12,7 +12,10 @@ Every Document carries metadata: {source, page, doc_type, filename}.
 from __future__ import annotations
 
 import logging
+import re
+from collections import Counter
 from dataclasses import dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 
 from app.config import CONFIG
@@ -32,15 +35,28 @@ class Document:
         return self.metadata.get("source", "unknown")
 
 
-def load_corpus(corpus_dir: str | None = None) -> list[Document]:
-    """Walk corpus_dir and return a flat list of Documents, one per page or per file."""
+def load_corpus(
+    corpus_dir: str | None = None, exclude: tuple[str, ...] | None = None
+) -> list[Document]:
+    """Walk corpus_dir and return a flat list of Documents, one per page or per file.
+
+    Files whose path (relative to corpus_dir) matches a glob in `exclude`
+    (default: CONFIG.corpus_exclude, from CORPUS_EXCLUDE in .env) are skipped.
+    """
     root = Path(corpus_dir or CONFIG.corpus_dir)
     if not root.exists():
         raise FileNotFoundError(f"Corpus dir not found: {root}")
+    patterns = CONFIG.corpus_exclude if exclude is None else exclude
 
     docs: list[Document] = []
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in SUPPORTED_EXT:
+            continue
+        if path.stem.lower() == "readme":  # folder instructions, not knowledge
+            continue
+        rel = path.relative_to(root).as_posix()
+        if any(fnmatch(rel, pat) for pat in patterns):
+            log.info("Excluded by CORPUS_EXCLUDE: %s", rel)
             continue
         try:
             docs.extend(_load_file(path, root))
@@ -70,12 +86,38 @@ def _load_pdf(path: Path, base: dict) -> list[Document]:
     from pypdf import PdfReader
 
     reader = PdfReader(str(path))
+    pages = strip_repeated_lines([page.extract_text() or "" for page in reader.pages])
     out: list[Document] = []
-    for i, page in enumerate(reader.pages, start=1):
-        text = (page.extract_text() or "").strip()
+    for i, text in enumerate(pages, start=1):
+        text = text.strip()
         if text:
             out.append(Document(text=text, metadata={**base, "page": i}))
     return out
+
+
+def strip_repeated_lines(pages: list[str], min_pages: int = 3, ratio: float = 0.6) -> list[str]:
+    """Drop running headers/footers: lines that repeat on >= `ratio` of the pages.
+
+    Lines are compared exactly, except page-number-like lines (at most 2 words once digits
+    are removed, e.g. "Page 3", "3 / 8"), where digits are ignored so they match across pages.
+    Without this, every page's first chunk starts with the same header, and the embedder
+    matches on it (Day 2 queries ranked header-only chunks 2nd–5th).
+    """
+    if len(pages) < min_pages:
+        return pages
+
+    def key(line: str) -> str:
+        norm = " ".join(line.split()).lower()
+        no_digits = re.sub(r"\d+", "#", norm)
+        if no_digits != norm and len(re.sub(r"[#/|\-]", " ", no_digits).split()) <= 2:
+            return no_digits
+        return norm
+
+    counts: Counter[str] = Counter()
+    for text in pages:
+        counts.update({key(ln) for ln in text.splitlines() if ln.strip()})
+    repeated = {k for k, n in counts.items() if n >= ratio * len(pages)}
+    return ["\n".join(ln for ln in t.splitlines() if key(ln) not in repeated) for t in pages]
 
 
 def _load_docx(path: Path, base: dict) -> list[Document]:
