@@ -1,4 +1,4 @@
-"""Chunker — Day 1 TODO.
+"""Chunker — Day 1.
 
 Split each Document into chunks of ~CONFIG.chunk_size tokens with CONFIG.chunk_overlap overlap.
 Preserve source + page metadata on every chunk. Add a stable `chunk_id`.
@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 
+from app.config import CONFIG
 from app.loader import Document
 
 
@@ -36,30 +37,43 @@ class Chunk:
         return f"[{src}:{page}]"
 
 
-def chunk_documents(docs: list[Document]) -> list[Chunk]:
-    """Split Documents into Chunks. Fill this in on Day 1.
+def chunk_documents(
+    docs: list[Document],
+    chunk_size: int | None = None,
+    chunk_overlap: int | None = None,
+) -> list[Chunk]:
+    """Split Documents into Chunks with LlamaIndex's recursive SentenceSplitter.
 
-    Expected behaviour:
-    - Target ~CONFIG.chunk_size tokens per chunk, ~CONFIG.chunk_overlap token overlap.
-    - Chunks keep the source Document's metadata plus a stable `chunk_id`.
-    - No empty chunks.
-    - Order is deterministic.
-
-    Suggested approach (LlamaIndex):
-        from llama_index.core.node_parser import SentenceSplitter
-        splitter = SentenceSplitter(
-            chunk_size=CONFIG.chunk_size,
-            chunk_overlap=CONFIG.chunk_overlap,
-        )
-
-        chunks: list[Chunk] = []
-        for doc in docs:
-            for i, node_text in enumerate(splitter.split_text(doc.text)):
-                md = {**doc.metadata, "chunk_index": i}
-                chunks.append(Chunk(chunk_id=_hash_id(doc.source, i, node_text), text=node_text, metadata=md))
-        return chunks
+    - Target ~chunk_size tokens per chunk with ~chunk_overlap tokens of overlap
+      (defaults: CONFIG.chunk_size=500, CONFIG.chunk_overlap=50, i.e. ~10%).
+    - The splitter tries paragraph breaks first, then sentences, then words, so
+      chunks rarely cut mid-sentence.
+    - Every chunk keeps its Document's metadata (source, page, doc_type, filename)
+      plus `chunk_index` (position within that page/file) and a stable `chunk_id`.
+    - Empty / whitespace-only chunks are dropped; output order is deterministic.
     """
-    raise NotImplementedError("TODO (Day 1): implement chunk_documents(). See the docstring above.")
+    # Imported lazily so `import app.chunker` works without llama-index (CI installs a light set).
+    from llama_index.core.node_parser import SentenceSplitter
+
+    splitter = SentenceSplitter(
+        chunk_size=chunk_size or CONFIG.chunk_size,
+        chunk_overlap=chunk_overlap if chunk_overlap is not None else CONFIG.chunk_overlap,
+    )
+
+    chunks: list[Chunk] = []
+    seen_ids: set[str] = set()
+    for doc in docs:
+        page = doc.metadata.get("page", 0)
+        pieces = [t.strip() for t in splitter.split_text(doc.text)]
+        for i, text in enumerate(p for p in pieces if p):
+            # Page is part of the id: two pages of one PDF can hold identical text.
+            chunk_id = _hash_id(f"{doc.source}:{page}", i, text)
+            if chunk_id in seen_ids:  # exact duplicate — Chroma rejects repeated ids in a batch
+                continue
+            seen_ids.add(chunk_id)
+            md = {**doc.metadata, "chunk_index": i, "chunk_id": chunk_id}
+            chunks.append(Chunk(chunk_id=chunk_id, text=text, metadata=md))
+    return chunks
 
 
 def _hash_id(source: str, idx: int, text: str) -> str:

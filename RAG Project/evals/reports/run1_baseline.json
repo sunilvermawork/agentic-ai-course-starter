@@ -1,0 +1,608 @@
+{
+  "model": "llama3.1:8b",
+  "reranker": "BAAI/bge-reranker-base",
+  "summary": {
+    "total": 20,
+    "pass": 16,
+    "pass_rate": 0.8,
+    "by_category": {
+      "rag": {
+        "total": 13,
+        "pass": 9
+      },
+      "tool": {
+        "total": 3,
+        "pass": 3
+      },
+      "followup": {
+        "total": 2,
+        "pass": 2
+      },
+      "refusal": {
+        "total": 2,
+        "pass": 2
+      }
+    },
+    "checks": {
+      "answer_contains_pass": 17,
+      "source_pass": 19,
+      "tool_pass": 20,
+      "refusal_pass": 20,
+      "retrieval_pass": 20
+    },
+    "mean_citation_support": 0.711,
+    "mean_latency_s": 95.3
+  },
+  "elapsed_s": 1913.81,
+  "results": [
+    {
+      "id": "q001",
+      "question": "Which multi-agent framework does the TRex overview call the most popular in enterprise Python?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The multi-agent framework called the most popular in enterprise Python is LangGraph, which is a graph of agents/tools with explicit state. [TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:8]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 95.73,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q002",
+      "question": "Which rerankers does the TRex overview list?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The TRex overview lists the following rerankers: \n• Cohere Rerank, \n• BGE, \n• Voyage. [TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+        "[sample/case_study_nbfc_alpha.md:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": null,
+      "latency_s": 44.84,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q003",
+      "question": "Which vector stores does the TRex overview mention?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The TRex overview mentions the following vector stores: \n• Pinecone [TRex - The Agentic AI Stack Quick Overview.pdf:3]\n• Qdrant [TRex - The Agentic AI Stack Quick Overview.pdf:3]\n• pgvector (Postgres extension) [TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.0,
+      "latency_s": 87.53,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q004",
+      "question": "What mental model does the TRex overview use to explain RAG?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The TRex overview uses the mental model of an \"open-book exam\" to explain RAG (Retrieval Augmented Generation). [TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": false,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": false,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 147.7,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q005",
+      "question": "Which evaluation frameworks does the TRex overview list?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The TRex overview lists the following evaluation frameworks: \n• Ragas \n• DeepEval \n• Promptfoo \n• TruLens \n• OpenAI Evals \n• LangSmith Evals \n• Arize Phoenix \n• Humanloop \n• Patronus \n• Confident AI \n• LangFuse Evals [TRex - The Agentic AI Stack Quick Overview.pdf:5].",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 95.54,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q006",
+      "question": "Which open-source guardrail tools does the TRex overview name?",
+      "category": "rag",
+      "difficulty": "easy",
+      "answer": "The TRex overview names the following open-source guardrail tools:\n\n• NVIDIA NeMo Guardrails\n• Guardrails AI\n• Llama Guard / Prompt Guard (Meta)\n• Presidio (Microsoft - PII redaction) [TRex - The Agentic AI Stack Quick Overview.pdf:7].\n\nI don't have information on other tools that might be used in the project.",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:6]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.0,
+      "latency_s": 153.93,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q007",
+      "question": "What is the difference between short-term and long-term memory for agents?",
+      "category": "rag",
+      "difficulty": "medium",
+      "answer": "Short-term memory stores current conversation and scratchpad within the LLM context window, as well as native context window, LangGraph state, and framework session objects [TRex - The Agentic AI Stack Quick Overview.pdf:3]. This memory is used to remember what you told AskHR about working in India, for example. Long-term memory, on the other hand, stores facts, preferences, and history that persist across sessions per user [TRex - The Agentic AI Stack Quick Overview.pdf:3]. This includes remembering your preference for email replies over chat next week.",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 104.54,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q008",
+      "question": "In the RAG flow, does the LLM call the vector database itself? Who executes the retrieval tool call?",
+      "category": "rag",
+      "difficulty": "medium",
+      "answer": "The LLM never calls the vector database itself. It emits a tool call (JSON like {tool: 'search_knowledge', query: '...'}). The agent runtime parses that JSON, calls the actual retriever code, and returns the result back to the LLM as an observation [TRex - The Agentic AI Stack Quick Overview.pdf:2].",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 106.28,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q009",
+      "question": "What are the five pillars of observability in the TRex overview?",
+      "category": "rag",
+      "difficulty": "medium",
+      "answer": "The five pillars of observability in the TRex overview are:\n• Traces - end-to-end tree of spans for a single request (LLM -> tool -> LLM...). [TRex - The Agentic AI Stack Quick Overview.pdf:5]\n• Evals-in-prod - online scoring on sampled traffic detects drift and quality regressions. [TRex - The Agentic AI Stack Quick Overview.pdf:6]\n• Cost & token observability - per feature, per user, per model. [TRex - The Agentic AI Stack Quick Overview.pdf:6]\n• Retrieval observability - which chunks were fetched, how they ranked, what got used. [TRex - The Agentic AI Stack Quick Overview.pdf:6]\n• Drift detection - input distribution, embedding distribution, output quality over time. [TRex - The Agentic AI Stack Quick Overview.pdf:6]\n\nNote that the rest of the observability pillars are not mentioned in the provided context.",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:6]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": false,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": false,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:6]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:8]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 87.15,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q010",
+      "question": "What types of evals does the TRex overview describe?",
+      "category": "rag",
+      "difficulty": "medium",
+      "answer": "The TRex overview describes the following types of evals:\n\n• Offline / dataset evals: run a curated golden set through the system on every change - the CI of AI. [TRex - The Agentic AI Stack Quick Overview.pdf:4]\n• Online / live evals: sample production traffic and score it continuously. [TRex - The Agentic AI Stack Quick Overview.pdf:4]\n• LLM-as-judge: a stronger reference model grades the output against a rubric. [TRex - The Agentic AI Stack Quick Overview.pdf:4]\n\nThese types of evals are used to ensure the quality of the AI system, particularly in production environments. [TRex - The Agentic AI Stack Quick Overview.pdf:4]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:4]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": false,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": false,
+      "retrieved": [
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:4]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 139.12,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q011",
+      "question": "Which identity and workload-identity tools does the TRex overview recommend for agents?",
+      "category": "rag",
+      "difficulty": "medium",
+      "answer": "The TRex overview recommends the following identity and workload-identity tools for agents:\n\n• SPIFFE/SPIRE for workload identity\n• mTLS\n• Service accounts\n• SSO/OIDC for humans\n• Okta / Auth0, Azure Entra ID, AWS IAM Identity Center for identity\n\nThese tools are mentioned in the section on \"Identity & AuthN\" in the TRex overview, specifically in the use case for AskHR authenticating the employee via Okta SSO. [TRex - The Agentic AI Stack Quick Overview.pdf:7][TRex - The Agentic AI Stack Quick Overview.pdf:8]",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:8]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:8]",
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 151.81,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q012",
+      "question": "What are the 7 building blocks of an AI agent according to the TRex overview?",
+      "category": "rag",
+      "difficulty": "hard",
+      "answer": "The 7 building blocks of an AI agent are:\n• Multi-Agent Architecture & Orchestration [TRex - The Agentic AI Stack Quick Overview.pdf:1]\n• Retrieval & Augmentation Gateway (RAG) [TRex - The Agentic AI Stack Quick Overview.pdf:5]\n• Agents / tools [TRex - The Agentic AI Stack Quick Overview.pdf:5]\n• Observability [sample/case_study_account_profiling.md:1]\n• Security & Identity \n• Evaluation & Feedback [TRex - The Agentic AI Stack Quick Overview.pdf:5]\n• Guardrails [TRex - The Agentic AI Stack Quick Overview.pdf:5]\n\nNote: The passage [TRex - The Agentic AI Stack Quick Overview.pdf:5] mentions \"A production agent like AskHR sits inside all seven blocks at once\", implying that these 7 blocks are the fundamental components of an AI agent.",
+      "citations": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[sample/case_study_account_profiling.md:1]"
+      ],
+      "tool_calls": [],
+      "refused": false,
+      "answer_contains_pass": false,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": false,
+      "retrieved": [
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:8]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:7]",
+        "[sample/case_study_account_profiling.md:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.75,
+      "latency_s": 132.28,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q013",
+      "question": "In the NBFC Alpha case study, how much did underwriting turnaround improve, and what share of standard applications passed first-pass review?",
+      "category": "rag",
+      "difficulty": "hard",
+      "answer": "Underwriting turnaround time was cut from 48 hours to 6 hours [sample/case_study_nbfc_alpha.md:1]. \n62% of standard applications passed the agent's first-pass review with no underwriter edits [sample/case_study_nbfc_alpha.md:1].",
+      "citations": [
+        "[sample/case_study_nbfc_alpha.md:1]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[sample/case_study_account_profiling.md:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.0,
+      "latency_s": 101.34,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q014",
+      "question": "What did we do for NBFC Alpha?",
+      "category": "tool",
+      "difficulty": "medium",
+      "answer": "We built a single-agent assistant that reads an incoming loan file, retrieves the applicable policy sections via RAG, calls three external APIs, and drafts a decision memo with cited policy references. The underwriter reviews and signs off. This was done to reduce the underwriting turnaround time from 48 hours to 6 hours. [sample/case_study_nbfc_alpha.md:1]\n\nThe agent-assisted first-pass approval for standard applications was 62%. [sample/case_study_nbfc_alpha.md:1]\n\nThe deployment ran entirely inside the customer's air-gapped VPC, with no data egress. [sample/case_study_nbfc_alpha.md:1]\n\nThe rest of the outcomes and what we'd do differently are not in the retrieved passages.",
+      "citations": [
+        "[sample/case_study_nbfc_alpha.md:1]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:6]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.333,
+      "latency_s": 75.67,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q015",
+      "question": "What is the status of the HFC Agentic Orchestration Platform project?",
+      "category": "tool",
+      "difficulty": "medium",
+      "answer": "The status of the HFC Agentic Orchestration Platform project is in_progress [tool:get_project].",
+      "citations": [
+        "[tool:get_project]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 86.01,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q016",
+      "question": "Tell me about the Account Profiling Agent project.",
+      "category": "tool",
+      "difficulty": "medium",
+      "answer": "The Account Profiling Agent project was a 5-week engagement with Habilelabs' internal GTM team. The goal was to automate the process of creating pre-meeting briefs for sales reps, which previously took around 3-4 hours per target account. The team of 3 (1 TL, 2 engineers) built an agent that pulls structured data from Apollo.io, enriches it with public-web sources, and produces a 1-page markdown brief in the house template. The output is reviewed and edited by sales reps, reducing the time spent from 4 hours to 20 minutes. The project was completed in October 2026 and handed over to the TRex sales team. [tool:get_project][sample/case_study_account_profiling.md:1]",
+      "citations": [
+        "[tool:get_project]",
+        "[sample/case_study_account_profiling.md:1]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 106.12,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q017",
+      "question": "How long did it take?",
+      "category": "followup",
+      "difficulty": "medium",
+      "answer": "The project duration was 14 weeks [tool:get_project].",
+      "citations": [
+        "[tool:get_project]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[sample/case_study_account_profiling.md:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 0.0,
+      "latency_s": 95.08,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q018",
+      "question": "How big was the team?",
+      "category": "followup",
+      "difficulty": "medium",
+      "answer": "The team size for the Account Profiling Agent project was 3 people [tool:get_project].",
+      "citations": [
+        "[tool:get_project]"
+      ],
+      "tool_calls": [
+        "get_project"
+      ],
+      "refused": false,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[tool:get_project]",
+        "[sample/case_study_account_profiling.md:1]",
+        "[sample/case_study_nbfc_alpha.md:1]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": 1.0,
+      "latency_s": 96.29,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q019",
+      "question": "What is the current stock price of Nvidia?",
+      "category": "refusal",
+      "difficulty": "easy",
+      "answer": "I don't have that in the current corpus.",
+      "citations": [],
+      "tool_calls": [],
+      "refused": true,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:6]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:4]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": null,
+      "latency_s": 0.02,
+      "ragas": {},
+      "error": null
+    },
+    {
+      "id": "q020",
+      "question": "Who was the President of France in 2026?",
+      "category": "refusal",
+      "difficulty": "easy",
+      "answer": "I don't have that in the current corpus.",
+      "citations": [],
+      "tool_calls": [],
+      "refused": true,
+      "answer_contains_pass": true,
+      "source_pass": true,
+      "tool_pass": true,
+      "refusal_pass": true,
+      "overall_pass": true,
+      "retrieved": [
+        "[sample/case_study_nbfc_alpha.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:2]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:5]",
+        "[sample/case_study_account_profiling.md:1]",
+        "[TRex - The Agentic AI Stack Quick Overview.pdf:3]"
+      ],
+      "retrieval_pass": true,
+      "citation_support": null,
+      "latency_s": 0.02,
+      "ragas": {},
+      "error": null
+    }
+  ],
+  "ragas": {
+    "available": false,
+    "reason": "No module named 'langchain_community.chat_models.vertexai'"
+  }
+}
