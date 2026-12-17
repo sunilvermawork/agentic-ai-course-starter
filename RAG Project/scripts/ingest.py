@@ -44,10 +44,20 @@ def main() -> int:
     print(f"  produced {len(chunks)} chunks")
 
     if args.inspect:
+        from llama_index.core.utils import get_tokenizer
+
+        tokenize = get_tokenizer()  # same tokenizer SentenceSplitter counts with
+        sizes = [len(tokenize(c.text)) for c in chunks]
+        if sizes:
+            print(
+                f"  tokens/chunk: min={min(sizes)} avg={sum(sizes) // len(sizes)} max={max(sizes)}"
+            )
         print("\n--- First 20 chunks ---")
-        for c in chunks[:20]:
+        for c, n_tok in list(zip(chunks, sizes, strict=True))[:20]:
             preview = c.text[:120].replace("\n", " ")
-            print(f"{c.citation()} {preview}...")
+            print(
+                f"{c.citation()} id={c.chunk_id} #{c.metadata['chunk_index']} {n_tok}tok | {preview}..."
+            )
         return 0
 
     store = VectorStore()
